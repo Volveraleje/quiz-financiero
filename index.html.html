@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>¿En qué nivel financiero estás? | Test de Diagnóstico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e0e;
+    --surface: #161616;
+    --surface2: #1e1e1e;
+    --border: #2a2a2a;
+    --text: #f0ece4;
+    --muted: #8a8480;
+    --accent: #c9a96e;
+    --accent2: #e8d5b0;
+    --danger: #d4715a;
+    --success: #7ab89a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 56px;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .brand-tag {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 6px 16px;
+    margin-bottom: 28px;
+  }
+
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 6vw, 44px);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+
+  .header h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .header p {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.7;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  /* Progress */
+  .progress-wrap {
+    margin-bottom: 40px;
+    animation: fadeUp 0.8s 0.1s ease both;
+  }
+
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .progress-bar {
+    height: 2px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.5s ease;
+  }
+
+  /* Question card */
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 40px;
+    margin-bottom: 24px;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .question-number {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+
+  .question-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(18px, 3vw, 22px);
+    line-height: 1.4;
+    margin-bottom: 32px;
+    font-weight: 700;
+  }
+
+  /* Options */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 16px 20px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: left;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.5;
+    width: 100%;
+  }
+
+  .option:hover {
+    border-color: var(--accent);
+    background: #1f1c18;
+  }
+
+  .option.selected {
+    border-color: var(--accent);
+    background: #1f1c18;
+  }
+
+  .option-letter {
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+    color: var(--muted);
+  }
+
+  .option.selected .option-letter {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+    font-weight: 700;
+  }
+
+  /* Navigation */
+  .nav {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    animation: fadeUp 0.5s 0.1s ease both;
+  }
+
+  .btn {
+    padding: 14px 32px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: none;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--bg);
+  }
+
+  .btn-primary:hover {
+    background: var(--accent2);
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--muted);
+    color: var(--text);
+  }
+
+  /* Results */
+  .results {
+    display: none;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .results.active { display: block; }
+
+  .result-header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .result-badge {
+    display: inline-block;
+    padding: 8px 20px;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+
+  .badge-a { background: rgba(212, 113, 90, 0.15); color: var(--danger); border: 1px solid var(--danger); }
+  .badge-b { background: rgba(201, 169, 110, 0.15); color: var(--accent); border: 1px solid var(--accent); }
+  .badge-c { background: rgba(122, 184, 154, 0.15); color: var(--success); border: 1px solid var(--success); }
+
+  .result-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(24px, 5vw, 36px);
+    font-weight: 900;
+    margin-bottom: 16px;
+    line-height: 1.2;
+  }
+
+  .result-desc {
+    font-size: 16px;
+    line-height: 1.8;
+    color: var(--muted);
+    max-width: 520px;
+    margin: 0 auto 40px;
+  }
+
+  .result-desc strong {
+    color: var(--text);
+  }
+
+  /* Pyramid visual */
+  .pyramid {
+    margin: 0 auto 48px;
+    max-width: 360px;
+  }
+
+  .pyramid-level {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+    padding: 10px;
+    transition: all 0.4s ease;
+  }
+
+  .pyramid-level.active-level {
+    color: var(--bg);
+    font-weight: 700;
+  }
+
+  /* Email capture */
+  .email-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 36px 40px;
+    margin-bottom: 24px;
+  }
+
+  .email-section h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .email-section p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 24px;
+  }
+
+  .email-input-wrap {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .email-input {
+    flex: 1;
+    min-width: 200px;
+    padding: 14px 18px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .email-input:focus { border-color: var(--accent); }
+  .email-input::placeholder { color: var(--muted); }
+
+  .email-success {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    color: var(--success);
+    font-size: 14px;
+    font-weight: 500;
+    margin-top: 12px;
+  }
+
+  .email-success.show { display: flex; }
+
+  /* Next steps */
+  .next-steps {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 36px 40px;
+  }
+
+  .next-steps h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 24px;
+  }
+
+  .step-item {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .step-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+  .step-num {
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .step-text strong { display: block; font-size: 14px; margin-bottom: 4px; }
+  .step-text span { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+  .restart-btn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    text-decoration: underline;
+    margin-top: 32px;
+    display: block;
+    text-align: center;
+    width: 100%;
+  }
+
+  .restart-btn:hover { color: var(--text); }
+
+  /* Screen management */
+  .quiz-screen { display: block; }
+  .quiz-screen.hidden { display: none; }
+
+  /* Email gate screen */
+  .email-gate {
+    text-align: center;
+    padding: 20px 0;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .email-gate .brand-tag {
+    margin-bottom: 32px;
+  }
+
+  .email-gate h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(22px, 4vw, 32px);
+    font-weight: 900;
+    line-height: 1.3;
+    margin-bottom: 16px;
+  }
+
+  .email-gate h2 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .email-gate p {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 32px;
+    line-height: 1.6;
+  }
+
+  .email-gate-input {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+
+  .email-gate-input input {
+    padding: 16px 20px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s;
+    text-align: center;
+  }
+
+  .email-gate-input input:focus { border-color: var(--accent); }
+  .email-gate-input input::placeholder { color: var(--muted); }
+
+  .email-gate-input .btn {
+    width: 100%;
+    padding: 16px;
+    font-size: 14px;
+  }
+
+  .consent-text {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 12px;
+    line-height: 1.5;
+  }
+
+  /* WhatsApp button */
+  .btn-whatsapp {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: #25D366;
+    color: #fff;
+    padding: 16px 32px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-decoration: none;
+    transition: background 0.2s;
+    margin-top: 8px;
+    width: 100%;
+  }
+
+  .btn-whatsapp:hover { background: #1ebe5d; }
+
+  .btn-whatsapp svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 480px) {
+    .question-card { padding: 24px 20px; }
+    .email-section, .next-steps { padding: 24px 20px; }
+    .email-input-wrap { flex-direction: column; }
+    .email-input-wrap .btn { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- QUIZ SCREEN -->
+  <div class="quiz-screen" id="quizScreen">
+
+    <div class="header">
+      <div class="brand-tag">Diagnóstico Financiero</div>
+      <h1>¿En qué nivel<br><em>financiero</em> estás?</h1>
+      <p>En 2 minutos sabés dónde estás parado.<br>Muchas personas ganan más dinero cada año y aun así siguen sintiendo preocupación, incertidumbre o falta de dirección.<br>Este test te ayuda a identificar en qué punto de tu camino financiero te encontrás hoy.</p>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-info">
+        <span id="progressLabel">Pregunta 1 de 8</span>
+        <span id="progressPct">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <div class="question-card" id="questionCard">
+      <div class="question-number" id="questionNum">01</div>
+      <div class="question-text" id="questionText"></div>
+      <div class="options" id="optionsContainer"></div>
+    </div>
+
+    <div class="nav">
+      <button class="btn btn-ghost" id="prevBtn" onclick="prevQuestion()" style="display:none">Anterior</button>
+      <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()" disabled>Siguiente →</button>
+    </div>
+
+  </div>
+
+  <!-- EMAIL GATE SCREEN -->
+  <div class="quiz-screen hidden" id="emailGateScreen">
+    <div class="email-gate">
+      <div class="brand-tag">¡Ya casi!</div>
+      <h2>¡Estamos calculando<br>tu <em>diagnóstico</em>!</h2>
+      <p>Dejá tu email para descubrir en qué nivel financiero estás.</p>
+      <div class="email-gate-input">
+        <input type="email" id="gateEmailInput" placeholder="tu@email.com">
+        <button class="btn btn-primary" id="gateBtn" onclick="submitGateEmail()">Ver mi diagnóstico →</button>
+        <p class="consent-text">Acepto compartir mis datos y quiero recibir contenido que me ayude a ordenar mis finanzas.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS SCREEN -->
+  <div class="quiz-screen hidden" id="resultsScreen">
+    <div class="results active" id="resultsContent"></div>
+  </div>
+
+</div>
+
+<script>
+const questions = [
+  {
+    text: "Si hoy decidieras revisar tus gastos con calma...",
+    options: [
+      { letter: "A", text: "Descubriría que apenas me alcanza para cubrir lo básico." },
+      { letter: "B", text: "Encontraría algunos gastos que podría ajustar." },
+      { letter: "C", text: "Seguramente encontraría más margen del que imagino." }
+    ]
+  },
+  {
+    text: "En los últimos meses, ¿cómo fueron tus ingresos?",
+    options: [
+      { letter: "A", text: "Mis ingresos no han cambiado / se han devaluado." },
+      { letter: "B", text: "Han aumentado un poco." },
+      { letter: "C", text: "Han aumentado y lo noto." }
+    ]
+  },
+  {
+    text: "Cuando recibís dinero extra (un trabajo adicional, una devolución o un ingreso inesperado)...",
+    options: [
+      { letter: "A", text: "Generalmente se usa para cubrir gastos o deudas pendientes." },
+      { letter: "B", text: "Se me va en más gastos sin darme cuenta." },
+      { letter: "C", text: "Sé que podría ahorrar, aunque no siempre lo hago." }
+    ]
+  },
+  {
+    text: "Si revisás tus gastos del mes...",
+    options: [
+      { letter: "A", text: "Todo es necesario, no puedo recortar nada." },
+      { letter: "B", text: "Hay cosas que no son necesarias." },
+      { letter: "C", text: "Hay bastante que podría eliminar." }
+    ]
+  },
+  {
+    text: "¿Qué tanto gastás en cosas pequeñas — cafés, salidas, apps, compras impulsivas?",
+    options: [
+      { letter: "A", text: "No tengo idea. Nunca lo calculé." },
+      { letter: "B", text: "Moderado." },
+      { letter: "C", text: "Bastante y sé que son los gastos hormigas." }
+    ]
+  },
+  {
+    text: "Si mañana apareciera un gasto inesperado...",
+    options: [
+      { letter: "A", text: "Tendría que endeudarme o pedir ayuda." },
+      { letter: "B", text: "Me acomodaría, aunque me generaría preocupación." },
+      { letter: "C", text: "Podría resolverlo sin afectar demasiado mis planes." }
+    ]
+  },
+  {
+    text: "Cuando pensás en un proyecto grande — una casa, auto, educación de tus hijos, un viaje importante — ¿qué sentís?",
+    options: [
+      { letter: "A", text: "Angustia. No veo cómo llegar a eso desde donde estoy." },
+      { letter: "B", text: "Incertidumbre. Lo pienso pero no sé por dónde empezar." },
+      { letter: "C", text: "Motivación. Sé que se puede, solo necesito orden y estructura." }
+    ]
+  },
+  {
+    text: "Cuando pensás en tu jubilación o en el futuro...",
+    options: [
+      { letter: "A", text: "Prefiero no pensarlo demasiado." },
+      { letter: "B", text: "Sé que debería ocuparme, pero lo sigo postergando." },
+      { letter: "C", text: "Ya estoy haciendo algo para construirlo." }
+    ]
+  },
+  {
+    text: "Si hoy dejaras de trabajar por unos meses...",
+    options: [
+      { letter: "A", text: "La situación sería muy complicada." },
+      { letter: "B", text: "Podría sostenerme un tiempo, aunque con ajustes." },
+      { letter: "C", text: "Tengo un colchón que me daría tranquilidad." }
+    ]
+  }
+];
+
+let answers = [];
+let current = 0;
+let selected = null;
+
+function renderQuestion() {
+  const q = questions[current];
+  const total = questions.length;
+
+  document.getElementById('progressLabel').textContent = `Pregunta ${current + 1} de ${total}`;
+  const pct = Math.round((current / total) * 100);
+  document.getElementById('progressPct').textContent = pct + '%';
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('questionNum').textContent = String(current + 1).padStart(2, '0');
+  document.getElementById('questionText').textContent = q.text;
+
+  const container = document.getElementById('optionsContainer');
+  container.innerHTML = '';
+
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option' + (answers[current] === i ? ' selected' : '');
+    btn.innerHTML = `<span class="option-letter">${opt.letter}</span><span>${opt.text}</span>`;
+    btn.onclick = () => selectOption(i);
+    container.appendChild(btn);
+  });
+
+  selected = answers[current] !== undefined ? answers[current] : null;
+
+  document.getElementById('nextBtn').disabled = selected === null;
+  document.getElementById('prevBtn').style.display = current > 0 ? 'inline-flex' : 'none';
+  document.getElementById('nextBtn').textContent = current === total - 1 ? 'Ver mi diagnóstico →' : 'Siguiente →';
+
+  // Animate card
+  const card = document.getElementById('questionCard');
+  card.style.animation = 'none';
+  card.offsetHeight;
+  card.style.animation = 'fadeUp 0.4s ease both';
+}
+
+function selectOption(index) {
+  selected = index;
+  answers[current] = index;
+  document.querySelectorAll('.option').forEach((el, i) => {
+    el.classList.toggle('selected', i === index);
+  });
+  document.getElementById('nextBtn').disabled = false;
+}
+
+function nextQuestion() {
+  if (selected === null) return;
+  if (current < questions.length - 1) {
+    current++;
+    renderQuestion();
+  } else {
+    showResults();
+  }
+}
+
+function prevQuestion() {
+  if (current > 0) {
+    current--;
+    renderQuestion();
+  }
+}
+
+function showResults() {
+  const counts = { A: 0, B: 0, C: 0 };
+  answers.forEach(a => {
+    const letter = ['A', 'B', 'C'][a];
+    if (letter) counts[letter]++;
+  });
+
+  const dominant = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
+
+  const levels = [
+    { name: "Paz financiera", w: "100%", color: "#c9a96e" },
+    { name: "Fortaleza financiera", w: "80%", color: "#a08555" },
+    { name: "Estabilidad financiera", w: "62%", color: "#7a6340" },
+    { name: "Seguridad financiera", w: "46%", color: "#55442c" },
+    { name: "Supervivencia financiera", w: "30%", color: "#362c1c" },
+  ];
+
+  const activeLevel = dominant === 'A' ? 4 : dominant === 'B' ? 2 : 1;
+
+  const results = {
+    A: {
+      badge: "badge-a",
+      badgeText: "Modo supervivencia",
+      title: "Tu primer paso es generar margen, no invertir.",
+      desc: `<strong>No estás fallando.</strong> Estás operando desde un lugar donde el dinero nunca sobra y cualquier imprevisto te sacude. Antes de pensar en crecer, necesitás una base sólida. El problema no es tu disciplina — es que no hay excedente con qué trabajar. El orden empieza por acá.`,
+      steps: [
+        { title: "Mirá tus ingresos y egresos reales", detail: "Sin juicios. Solo números sobre la mesa. Lo que entra, lo que sale." },
+        { title: "Identificá un solo gasto que puedas eliminar hoy", detail: "No hace falta cortar todo. Un movimiento concreto cambia la energía." },
+        { title: "Creá una categoría que se llame 'resguardo'", detail: "Aunque sea con $500 al mes. El hábito importa más que el monto." }
+      ]
+    },
+    B: {
+      badge: "badge-b",
+      badgeText: "Margen oculto",
+      title: "Tenés margen. Tu problema es cómo lo usás.",
+      desc: `El dinero está, pero se escapa antes de que lo decidas. <strong>Eso tiene solución — y más rápido de lo que pensás.</strong> No es un problema de ingresos: es un problema de estructura. Con pequeños ajustes conscientes, ya podés empezar a construir. El primer paso no es ganar más, es capturar lo que ya tenés.`,
+      steps: [
+        { title: "Revisá tus gastos del último mes con honestidad", detail: "Categorizá: necesario, útil, impulsivo. Sin culpa — solo claridad." },
+        { title: "Armá un sistema de tres destinos", detail: "Gastos fijos, gastos variables, y un porcentaje con destino claro." },
+        { title: "Empezá a pensar en el largo plazo", detail: "Ya tenés base. El siguiente movimiento es que tu dinero trabaje para vos." }
+      ]
+    },
+    C: {
+      badge: "badge-c",
+      badgeText: "Listo para avanzar",
+      title: "No te falta dinero. Te falta estructura y decisión.",
+      desc: `Tenés margen claro y lo sabés. <strong>Ya no es cuestión de cuánto ganás — es qué decidís hacer con lo que tenés.</strong> El dinero que hoy se diluye en gastos sin destino podría estar construyendo tu retiro, tu viaje, tu siguiente meta. Solo necesitás un sistema. Y alguien que te ayude a sostenerlo.`,
+      steps: [
+        { title: "Definí tus 3 metas financieras concretas", detail: "No 'ahorrar más'. Algo específico: un monto, una fecha, un objetivo." },
+        { title: "Automatizá el destino del excedente", detail: "Lo que no se ve, no se gasta. Separá antes de gastar." },
+        { title: "Empezá a invertir lo que ya tenés", detail: "La inflación devora el dinero quieto. Tu próximo paso es que crezca." }
+      ]
+    }
+  };
+
+  const r = results[dominant];
+
+  let pyramidHTML = '';
+  levels.forEach((lvl, i) => {
+    const isActive = i === activeLevel;
+    pyramidHTML += `
+      <div class="pyramid-level ${isActive ? 'active-level' : ''}" style="
+        width: ${lvl.w};
+        margin: 0 auto;
+        background: ${isActive ? lvl.color : lvl.color + '33'};
+        color: ${isActive ? '#0e0e0e' : lvl.color};
+        font-size: ${11 + (4 - i)}px;
+      ">${lvl.name}</div>`;
+  });
+
+  let stepsHTML = r.steps.map((s, i) => `
+    <div class="step-item">
+      <div class="step-num">${i + 1}</div>
+      <div class="step-text">
+        <strong>${s.title}</strong>
+        <span>${s.detail}</span>
+      </div>
+    </div>`).join('');
+
+  const resultsHTML = `
+    <div class="result-header">
+      <div class="result-badge ${r.badge}">${r.badgeText}</div>
+      <h2 class="result-title">${r.title}</h2>
+      <p class="result-desc">${r.desc}</p>
+    </div>
+
+    <div class="pyramid">${pyramidHTML}</div>
+
+    <div class="email-section">
+      <h3>¿Querés un plan concreto para tu situación?</h3>
+      <p>Hablemos. Te ayudo a ordenar tus finanzas y dar el primer paso sin vueltas.</p>
+      <a class="btn-whatsapp" href="https://wa.me/5492914269545?text=Hola%20Nico%2C%20hice%20el%20test%20financiero%20y%20quiero%20saber%20c%C3%B3mo%20avanzar" target="_blank">
+        <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.136.563 4.14 1.541 5.878L.057 23.997l6.304-1.654A11.954 11.954 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 01-5.006-1.371l-.359-.214-3.722.976.994-3.624-.234-.373A9.818 9.818 0 1112 21.818z"/></svg>
+        Quiero mi plan personalizado
+      </a>
+    </div>
+
+    <div class="next-steps">
+      <h3>Tus próximos 3 pasos</h3>
+      ${stepsHTML}
+    </div>
+
+    <button class="restart-btn" onclick="restartQuiz()">Volver a hacer el test</button>
+  `;
+
+  // Store result for after email gate
+  window._pendingResult = resultsHTML;
+
+  document.getElementById('quizScreen').classList.add('hidden');
+  document.getElementById('emailGateScreen').classList.remove('hidden');
+  window.scrollTo(0, 0);
+}
+
+async function submitEmail() {
+  const email = document.getElementById('emailInput').value;
+  if (!email || !email.includes('@')) {
+    document.getElementById('emailInput').style.borderColor = 'var(--danger)';
+    return;
+  }
+
+  const counts = { A: 0, B: 0, C: 0 };
+  answers.forEach(a => { const l = ['A','B','C'][a]; if (l) counts[l]++; });
+  const dominant = Object.keys(counts).sort((a,b) => counts[b]-counts[a])[0];
+  const resultLabel = dominant === 'A' ? 'Modo supervivencia' : dominant === 'B' ? 'Margen oculto' : 'Listo para avanzar';
+
+  const btn = document.querySelector('.email-input-wrap .btn');
+  btn.textContent = 'Enviando...';
+  btn.disabled = true;
+
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx8sGVhTwEj7SBpLKm2BpjohCsg_jTEIka1hAoxQMJKnAZpoKJdgSkwx0A3L55rDo0/exec';
+
+  try {
+    await fetch(SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email,
+        resultado: resultLabel,
+        mayoriaRespuestas: dominant,
+        fecha: new Date().toLocaleString('es-AR')
+      })
+    });
+  } catch(e) {
+    console.log('Error enviando:', e);
+  }
+
+  document.getElementById('emailInput').style.display = 'none';
+  btn.style.display = 'none';
+  document.getElementById('emailSuccess').classList.add('show');
+}
+
+async function submitGateEmail() {
+  const email = document.getElementById('gateEmailInput').value;
+  if (!email || !email.includes('@')) {
+    document.getElementById('gateEmailInput').style.borderColor = 'var(--danger)';
+    return;
+  }
+
+  const counts = { A: 0, B: 0, C: 0 };
+  answers.forEach(a => { const l = ['A','B','C'][a]; if (l) counts[l]++; });
+  const dominant = Object.keys(counts).sort((a,b) => counts[b]-counts[a])[0];
+  const resultLabel = dominant === 'A' ? 'Modo supervivencia' : dominant === 'B' ? 'Margen oculto' : 'Listo para avanzar';
+
+  const btn = document.getElementById('gateBtn');
+  btn.textContent = 'Calculando...';
+  btn.disabled = true;
+
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx8sGVhTwEj7SBpLKm2BpjohCsg_jTEIka1hAoxQMJKnAZpoKJdgSkwx0A3L55rDo0/exec';
+
+  try {
+    await fetch(SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email,
+        resultado: resultLabel,
+        mayoriaRespuestas: dominant,
+        fecha: new Date().toLocaleString('es-AR')
+      })
+    });
+  } catch(e) {
+    console.log('Error enviando:', e);
+  }
+
+  document.getElementById('resultsContent').innerHTML = window._pendingResult;
+  document.getElementById('emailGateScreen').classList.add('hidden');
+  document.getElementById('resultsScreen').classList.remove('hidden');
+  window.scrollTo(0, 0);
+}
+
+function restartQuiz() {
+  answers = [];
+  current = 0;
+  selected = null;
+  document.getElementById('quizScreen').classList.remove('hidden');
+  document.getElementById('resultsScreen').classList.add('hidden');
+  renderQuestion();
+  window.scrollTo(0, 0);
+}
+
+renderQuestion();
+</script>
+</body>
+</html>
